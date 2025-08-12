@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Clima - OpenWeatherMap</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(135deg, #4200b9, #4200b95b);
+        padding: 20px;
+        color: #2d3436;
+    }
+    h1 {
+        margin-bottom: 20px;
+    }
+    input, button {
+        padding: 10px;
+        margin: 5px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: none;
+    }
+    button {
+        background-color: #0984e3;
+        color: white;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: #00b1b9a0;
+    }
+    .weather-box {
+        margin-top: 20px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        display: inline-block;
+        box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+        min-width: 250px;
+    }
+    .error {
+        color: red;
+        margin-top: 10px;
+    }
+    img {
+        width: 80px;
+        height: 80px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Consulta do Clima</h1>
+<input type="text" id="cidade" placeholder="Digite a cidade">
+<button onclick="buscarClima()">Buscar</button>
+
+<div class="weather-box" id="resultado" style="display:none;">
+    <h2 id="nomeCidade"></h2>
+    <img id="iconeClima" alt="Ícone do clima">
+    <p id="descricao"></p>
+    <p id="temperatura"></p>
+</div>
+
+<p class="error" id="erro"></p>
+
+<script>
+async function buscarClima() {
+    const cidade = document.getElementById("cidade").value;
+    const resultado = document.getElementById("resultado");
+    const erro = document.getElementById("erro");
+
+    resultado.style.display = "none";
+    erro.textContent = "";
+
+    if (!cidade) {
+        erro.textContent = "Por favor, digite uma cidade.";
+        return;
+    }
+
+    const apiKey = "698006c0b47ba95f7cd39a0b097ef626";
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${cidade}&appid=${apiKey}&units=metric&lang=pt_br`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Cidade não encontrada ou erro na API.");
+        }
+
+        const dados = await response.json();
+
+        // Nome e país
+        document.getElementById("nomeCidade").textContent = `${dados.name} - ${dados.sys.country}`;
+        
+        // Descrição
+        document.getElementById("descricao").textContent = `Condição: ${dados.weather[0].description}`;
+        
+        // Temperatura
+        document.getElementById("temperatura").textContent = `Temperatura: ${dados.main.temp}°C`;
+
+        // Ícone do clima
+        const icone = dados.weather[0].icon;
+        document.getElementById("iconeClima").src = `https://openweathermap.org/img/wn/${icone}@2x.png`;
+
+        resultado.style.display = "block";
+
+    } catch (e) {
+        erro.textContent = "Erro ao buscar o clima: " + e.message;
+    }
+}
+</script>
+
+</body>
+</html>
